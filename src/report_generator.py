@@ -13,6 +13,10 @@ Qualidade dos dados:
 
 Valores vazios: {analysis['valores_vazios']}
 Registros duplicados: {analysis['duplicados']}
+
+Tipos das colunas: 
+
+{analysis['tipos']}
 """
 
     return report

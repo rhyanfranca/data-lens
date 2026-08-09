@@ -17,6 +17,10 @@ Registros duplicados: {analysis['duplicados']}
 Tipos das colunas: 
 
 {analysis['tipos']}
+
+Estatísticas numéricas:
+
+{analysis['estatisticas']}
 """
 
     return report

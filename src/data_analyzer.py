@@ -16,4 +16,13 @@ def analyze_data(data):
 
     analysis["estatisticas"] = estatisticas.to_dict()
 
+    colunas_categoricas = data.select_dtypes(include="object").columns.tolist()
+
+    frequencias = {}
+
+    for coluna in colunas_categoricas:
+        frequencias[coluna] = data[coluna].value_counts().to_dict()
+
+    analysis["frequencias"] = frequencias
+
     return analysis

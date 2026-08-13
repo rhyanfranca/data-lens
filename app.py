@@ -1,8 +1,8 @@
 import streamlit as st
+import pandas as pd
 
 from src.data_loader import load_csv
 from src.data_analyzer import analyze_data
-from src.report_generator import generate_report
 from src.visualizer import create_histogram
 
 
@@ -24,25 +24,98 @@ arquivo = st.file_uploader(
 
 if arquivo is not None:
 
-    st.success("Arquivo carregado com sucesso!")
+    try:
 
-    dados = load_csv(arquivo)
+        dados = load_csv(arquivo)
 
-    analise = analyze_data(dados)
+        analise = analyze_data(dados)
 
-    col1, col2, col3, col4 = st.columns(4)
+        st.success("Arquivo carregado com sucesso!")
 
-    col1.metric("Registros", analise["linhas"])
-    col2.metric("Colunas", analise["colunas"])
-    col3.metric("Valores vazios", analise["valores_vazios"])
-    col4.metric("Duplicados", analise["duplicados"])
 
-    relatorio = generate_report(analise)
+        # RESUMO
 
-    st.text(relatorio)
+        st.subheader("Resumo do dataset")
 
-    for coluna in analise["colunas_numericas"]:
+        col1, col2, col3, col4 = st.columns(4)
 
-        grafico = create_histogram(dados, coluna)
+        col1.metric("Registros", analise["linhas"])
+        col2.metric("Colunas", analise["colunas"])
+        col3.metric("Valores vazios", analise["valores_vazios"])
+        col4.metric("Duplicados", analise["duplicados"])
 
-        st.pyplot(grafico)
+
+        # QUALIDADE
+
+        st.subheader("Qualidade dos dados")
+
+        if analise["valores_vazios"] == 0:
+            st.success("Nenhum valor ausente encontrado.")
+        else:
+            st.warning(
+                f"Foram encontrados {analise['valores_vazios']} valores ausentes."
+            )
+
+        if analise["duplicados"] == 0:
+            st.success("Nenhum registro duplicado encontrado.")
+        else:
+            st.warning(
+                f"Foram encontrados {analise['duplicados']} registros duplicados."
+            )
+
+
+        # TIPOS DAS COLUNAS
+
+        st.subheader("Tipos das colunas")
+
+        st.write(analise["tipos"])
+
+
+        # ESTATÍSTICAS
+
+        st.subheader("Estatísticas numéricas")
+
+        st.dataframe(
+           analise["estatisticas"],
+           use_container_width=True
+        )
+
+
+        # FREQUÊNCIAS
+
+        st.subheader("Frequências das categorias")
+
+        for coluna, frequencias in analise["frequencias"].items():
+
+            st.write(f"**{coluna}**")
+
+            tabela_frequencias = (
+                pd.DataFrame(
+                    list(frequencias.items()),
+                    columns=["Categoria", "Frequência"]
+                )
+            )
+
+        st.dataframe(
+            tabela_frequencias,
+            use_container_width=True,
+            hide_index=True
+        )
+
+
+        # VISUALIZAÇÕES
+
+        st.subheader("Visualizações")
+
+        for coluna in analise["colunas_numericas"]:
+
+            grafico = create_histogram(dados, coluna)
+
+            st.pyplot(grafico)
+
+
+    except Exception as erro:
+
+        st.error("Não foi possível analisar o arquivo.")
+
+        st.write(f"Detalhes do erro: {erro}")
